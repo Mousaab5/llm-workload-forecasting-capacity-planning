@@ -111,6 +111,7 @@ with st.sidebar:
             "Forecast Performance",
             "Workload Analytics",
             "Capacity Planning",
+             "Scenario Simulator",
             "Data Explorer"
         ],
         label_visibility="visible"
@@ -227,6 +228,31 @@ if page == "Executive Overview":
 
     with c4:
         metric_card("PEAK PREFILL UTILIZATION", f"{peak_prefill:.1f}%", ORANGE)
+            # Peak-demand analysis
+    peak_threshold = df["actual_request_count"].quantile(0.90)
+
+    peak_intervals = filtered[
+        filtered["actual_request_count"] >= peak_threshold
+    ]
+
+    peak_share = (
+        len(peak_intervals) / len(filtered) * 100
+        if len(filtered) > 0 else 0
+    )
+
+    p1, p2, p3 = st.columns(3)
+
+    with p1:
+        metric_card("90TH PERCENTILE THRESHOLD",
+                    f"{peak_threshold:.0f} requests", ORANGE)
+
+    with p2:
+        metric_card("PEAK INTERVALS",
+                    f"{len(peak_intervals):,}", RED)
+
+    with p3:
+        metric_card("PEAK INTERVAL SHARE",
+                    f"{peak_share:.1f}%", PURPLE)
 
     st.markdown("### Workload monitoring")
     left, right = st.columns([1.6, 1])
@@ -560,6 +586,50 @@ elif page == "Workload Analytics":
     fig.update_layout(title="Input and output token demand over time")
 
     st.plotly_chart(chart_layout(fig), use_container_width=True)
+        # Input/output token composition
+    st.markdown("### Input vs output token mix")
+
+    total_input = filtered["actual_input_tokens"].sum()
+    total_output = filtered["actual_output_tokens"].sum()
+    total_tokens = total_input + total_output
+
+    if total_tokens > 0:
+
+        c1, c2, c3 = st.columns(3)
+
+        with c1:
+            metric_card(
+                "INPUT TOKEN SHARE",
+                f"{total_input / total_tokens * 100:.1f}%",
+                PURPLE
+            )
+
+        with c2:
+            metric_card(
+                "OUTPUT TOKEN SHARE",
+                f"{total_output / total_tokens * 100:.1f}%",
+                TEAL
+            )
+
+        with c3:
+            ratio = total_input / total_output if total_output > 0 else 0
+            metric_card(
+                "INPUT / OUTPUT RATIO",
+                f"{ratio:.2f}x" if total_output > 0 else "N/A",
+                ORANGE
+            )
+
+        fig = go.Figure(data=[go.Pie(
+            labels=["Input tokens", "Output tokens"],
+            values=[total_input, total_output],
+            hole=0.60,
+            marker=dict(colors=[PURPLE, TEAL]),
+            textinfo="label+percent"
+        )])
+
+        fig.update_layout(title="Total token composition")
+
+        st.plotly_chart(chart_layout(fig), use_container_width=True)
 
 
 # =========================================================
