@@ -1,0 +1,13 @@
+target,model,validation_mae,test_mae,selected
+requests,Persistence,39.783314020857475,93.3273516642547,True
+requests,Hourly mean,55.205677867902665,96.77438494934877,False
+requests,Previous day,93.46234067207416,127.80578871201158,False
+requests,Linear regression,44.9681342287629,90.38953498938412,False
+input_tokens,Persistence,26435.91222479722,27263.512301013023,True
+input_tokens,Hourly mean,37107.802723059096,27357.36020260492,False
+input_tokens,Previous day,61609.62108922364,42520.19421128799,False
+input_tokens,Linear regression,30538.537355684304,28310.80677765794,False
+output_tokens,Persistence,3307.882676709154,2097.2558610709116,True
+output_tokens,Hourly mean,3921.2057261490927,2143.472961890979,False
+output_tokens,Previous day,6311.453939745075,3276.5933429811867,False
+output_tokens,Linear regression,3561.072277533302,2189.519021417559,False
