@@ -25,14 +25,3 @@ After warm-up, split time in order into approximately 60% training, 20% validati
 ## Capacity assumptions
 
 Size prefill and decode separately. Divide predicted tokens by five-minute capacity at target load, round up and keep at least one GPU per pool. The default scenario assumes 2,000 input and 200 output tokens per second per GPU and an 80% target load. Fixed capacity applies the same rule to each pool's historical 95th-percentile demand before the holdout. Count a window once when observed demand in either pool exceeds installed capacity at full throughput.
-
-## Interview defense
-
-For a live demo, ask the interviewer to play the service owner. On the full trace with default throughput, allow nine overloaded intervals, then five, then four. The lowest-allocation candidate changes from two fixed GPUs to forecast-driven scaling to fixed historical P95. Ask which change they would fund and what they would need to know about the users affected. Open one overloaded interval together to inspect which token pool ran out of capacity.
-
-The proposed client pilot brings product, design, engineering and finance into the same decision. Product and design establish acceptable waiting times with users. Engineering measures peak latency and scale-up delay on the intended hardware. Finance compares actual billed usage. The service owner reviews those results before expanding the pilot and hands the operating procedure to the on-call team. This workflow reflects BCG X’s public emphasis on multidisciplinary delivery and transferring capabilities to clients. [BCG X overview](https://www.bcg.com/x/)
-
-- **Where did the savings come from?** The fixed policy keeps three GPUs allocated throughout the holdout. Forecast sizing averages just over two. GPU-hours quantify allocation under these assumptions. Billing granularity, commitments and startup overhead determine the cash impact.
-- **How much does forecasting itself contribute?** The headline compares two allocation policies. It does not isolate the benefit of predictive skill from the benefit of running fewer GPUs. The fixed two-GPU control used 575.83 GPU-hours with nine overload windows. Forecast scaling spent an extra 1.67 GPU-hours and reduced the count to five.
-- **What could invalidate the result?** Five-minute totals hide within-window bursts. Aggregate token counts omit model-specific throughput, memory constraints, batching and queue dynamics. Overload counts cannot establish a latency service level.
-- **What would you measure before rollout?** Replay per-request arrivals against measured hardware throughput and provisioning delays. Compare GPU-hours, time to first token and inter-token latency against agreed service targets, especially during peak periods.
